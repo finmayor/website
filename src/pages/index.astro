@@ -1,0 +1,45 @@
+---
+const title = 'FinMayor – Sitio en construcción';
+const description =
+  'FinMayor es una fintech digital: transferencias internacionales económicas, cuenta de ahorro sin comisiones y presupuestos inteligentes en una sola app. Sitio en construcción.';
+const site = 'https://finmayor.cl';
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href={site} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={site} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:site_name" content="FinMayor" />
+    <meta property="og:locale" content="es_CL" />
+
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+
+    <script type="application/ld+json" set:html={JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'WebSite',
+      name: 'FinMayor',
+      url: site,
+      inLanguage: 'es',
+      description,
+    })} />
+  </head>
+  <body>
+    <main>
+      <h1>FinMayor</h1>
+      <p>Nuestro sitio está en construcción. Pronto tendremos novedades para ti.</p>
+    </main>
+  </body>
+</html>
