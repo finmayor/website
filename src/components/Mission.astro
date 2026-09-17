@@ -1,0 +1,53 @@
+---
+const steps = [
+  {
+    number: '01',
+    title: 'Capitalización',
+    description: 'Instrumentos que acumulan patrimonio: los chanchos de engorda.',
+  },
+  {
+    number: '02',
+    title: 'Flujo',
+    description: 'Instrumentos que generan renta: las gallinas ponedoras.',
+  },
+];
+---
+
+<section id="mision" class="min-h-full flex items-center bg-payflo-gray relative overflow-hidden scroll-mt-20">
+  <!-- Subtle background pattern -->
+  <div class="absolute inset-0 opacity-5">
+    <div class="absolute inset-0 bg-repeat" style="background-image: url('/grid-pattern.svg')"></div>
+  </div>
+
+  <div class="container-custom relative">
+    <div class="max-w-4xl mx-auto text-center">
+      <h2 class="animate-on-scroll delay-0 text-3xl md:text-4xl font-bold">Nuestra misión</h2>
+      <p class="animate-on-scroll delay-1 mt-6 text-lg md:text-xl text-gray-600 leading-relaxed">
+        FinMayor nació para facilitar a las personas mayores de 60 años, que acumularon un importante
+        patrimonio en el ejercicio de su profesión, transformar sus instrumentos de capitalización en
+        instrumentos de
+        <span class="bg-yellow-200 px-1 rounded">ingresos mensuales constantes y perpetuos</span>,
+        que les permitan —y obliguen— a gastarlos con la tranquilidad de no estar comiéndose el capital.
+        Evitando, así, que mueran <i>ricos</i> tras haber vivido innecesariamente <i>pobres</i>.
+      </p>
+    </div>
+
+    <!-- <div class="mt-16 grid grid-cols-1 md:grid-cols-2 gap-8 max-w-3xl mx-auto">
+      {steps.map((step, index) => (
+        <div
+          class={`bg-white rounded-xl p-8 shadow-lg border border-gray-100 animate-on-scroll delay-${index + 2} group hover:shadow-xl transition-all duration-300 hover:-translate-y-2`}
+        >
+          <div
+            class="flex items-center justify-center w-12 h-12 rounded-full bg-payflo-purple/10 text-payflo-purple font-semibold transition-all duration-300 group-hover:bg-payflo-purple group-hover:text-white group-hover:scale-110"
+          >
+            {step.number}
+          </div>
+          <h3 class="mt-6 text-xl font-semibold transition-colors duration-300 group-hover:text-payflo-purple">
+            {step.title}
+          </h3>
+          <p class="mt-3 text-gray-600">{step.description}</p>
+        </div>
+      ))}
+    </div> -->
+  </div>
+</section>

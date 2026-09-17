@@ -1,0 +1,151 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import '@fontsource-variable/inter';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const {
+  title,
+  description = 'FinMayor transforma el capital de personas mayores de 60 años en ingresos mensuales constantes y perpetuos, con productos financieros exclusivos para la tercera edad.',
+} = Astro.props;
+const site = 'https://finmayor.cl';
+const url = new URL(Astro.url.pathname, site).toString();
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="description" content={description} />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="index, follow" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="canonical" href={url} />
+    <meta name="generator" content={Astro.generator} />
+    <title>{title}</title>
+    <ClientRouter />
+
+    <script type="application/ld+json" set:html={JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'FinancialService',
+      name: 'FinMayor',
+      url: site,
+      description,
+      inLanguage: 'es',
+      email: 'contacto@finmayor.cl',
+      knowsAbout: ['Renta Heredable', 'APV', 'Renta vitalicia', 'Tercera edad'],
+    })} />
+
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={url} />
+    <meta property="og:site_name" content="FinMayor" />
+    <meta property="og:locale" content="es_CL" />
+
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+  </head>
+  <body class="h-screen flex flex-col overflow-hidden">
+    <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
+    <Header />
+    <main id="main-content" class="flex-1 overflow-y-auto">
+      <slot />
+    </main>
+    <Footer />
+
+    <script>
+      document.addEventListener('astro:page-load', () => {
+        // ===== Scroll animations =====
+        const animatedElements = document.querySelectorAll('.animate-on-scroll');
+        if (animatedElements.length > 0) {
+          const scrollRoot = document.getElementById('main-content');
+          const observer = new IntersectionObserver(
+            (entries) => {
+              entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                  entry.target.classList.add('animated');
+                  observer.unobserve(entry.target);
+                }
+              });
+            },
+            { threshold: 0.1, root: scrollRoot }
+          );
+          animatedElements.forEach((element) => observer.observe(element));
+        }
+
+        // ===== Smooth scrolling for anchor links =====
+        document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+          anchor.addEventListener('click', function (e) {
+            e.preventDefault();
+            const targetElement = document.querySelector(this.getAttribute('href'));
+            if (targetElement) {
+              targetElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+          });
+        });
+
+        // ===== Navbar scroll effect =====
+        const header = document.querySelector('header');
+        if (header) {
+          const handleScroll = () => {
+            header.classList.toggle('scrolled', window.scrollY > 20);
+          };
+          handleScroll();
+          window.addEventListener('scroll', handleScroll);
+        }
+
+        // ===== Scroll progress indicator =====
+        const progressBar = document.createElement('div');
+        progressBar.classList.add('scroll-progress-bar');
+        document.body.appendChild(progressBar);
+        const onScroll = () => {
+          const windowHeight = window.innerHeight;
+          const documentHeight = document.documentElement.scrollHeight;
+          const scrollTop = window.scrollY;
+          progressBar.style.width = `${(scrollTop / (documentHeight - windowHeight)) * 100}%`;
+        };
+        onScroll();
+        window.addEventListener('scroll', onScroll);
+
+        // ===== Mobile menu toggle =====
+        const menuToggle = document.getElementById('menu-toggle');
+        const mobileMenu = document.getElementById('mobile-menu');
+        if (menuToggle && mobileMenu) {
+          const closeMenu = () => {
+            mobileMenu.classList.add('mobile-menu-closing');
+            menuToggle.setAttribute('aria-expanded', 'false');
+            menuToggle.classList.remove('menu-open');
+            setTimeout(() => {
+              mobileMenu.classList.remove('mobile-menu-open');
+              mobileMenu.classList.remove('mobile-menu-closing');
+            }, 300);
+          };
+          menuToggle.addEventListener('click', () => {
+            if (mobileMenu.classList.contains('mobile-menu-open')) {
+              closeMenu();
+            } else {
+              mobileMenu.classList.add('mobile-menu-open');
+              menuToggle.setAttribute('aria-expanded', 'true');
+              menuToggle.classList.add('menu-open');
+            }
+          });
+          document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && mobileMenu.classList.contains('mobile-menu-open')) {
+              closeMenu();
+              menuToggle.focus();
+            }
+          });
+          mobileMenu.querySelectorAll('a').forEach((link) => link.addEventListener('click', closeMenu));
+        }
+      });
+    </script>
+  </body>
+</html>

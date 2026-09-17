@@ -1,0 +1,110 @@
+---
+---
+
+<section class="-mt-6 min-h-full flex items-center overflow-hidden relative">
+  <!-- Subtle background pattern with parallax effect -->
+  <div class="absolute inset-0 opacity-5 parallax" data-speed="0.2">
+    <div class="absolute inset-0 bg-repeat" style="background-image: url('/grid-pattern.svg')"></div>
+  </div>
+
+  <div class="container-custom relative">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+      <div>
+        <span
+          class="animate-on-scroll delay-0 inline-block px-4 py-1.5 rounded-full bg-payflo-purple/10 text-payflo-purple text-sm font-semibold mb-6"
+        >
+          Para personas mayores de 60 años
+        </span>
+        <h1 class="animate-on-scroll delay-0 text-4xl md:text-5xl lg:text-6xl font-bold leading-tight">
+          Ingresos <span class="gradient-text">perpetuos</span> garantizados
+        </h1>
+        <div class="animate-on-scroll delay-1 mt-6 flex flex-col sm:flex-row items-center gap-6">
+          <p class="text-xl text-gray-600 max-w-lg">
+            FinMayor transforma tus instrumentos de capitalización en rentas mensuales constantes y
+            heredables, para que vivas tranquilo sin comerte el capital.
+          </p>
+          <img
+            src="/logo.svg"
+            alt=""
+            aria-hidden="true"
+            class="h-44 w-44 flex-shrink-0"
+          />
+        </div>
+        <div class="animate-on-scroll delay-2 mt-8 flex flex-col sm:flex-row items-center gap-4">
+          <a href="/productos" class="btn btn-primary !px-12 !py-5 text-xl">Ver productos</a>
+          <button
+            type="button"
+            class="btn btn-secondary !px-12 !py-5 text-xl"
+            onclick="document.getElementById('hero-video').play(); document.getElementById('hero-video').scrollIntoView({ behavior: 'smooth', block: 'center' });"
+          >
+            Ver video
+          </button>
+        </div>
+        <ul class="animate-on-scroll delay-2 mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-gray-600">
+          <li class="flex items-center gap-2">
+            <svg class="h-5 w-5 text-payflo-purple" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill-rule="evenodd" d="M12 2a5 5 0 00-5 5v3H6a1 1 0 00-1 1v10a1 1 0 001 1h12a1 1 0 001-1V11a1 1 0 00-1-1h-1V7a5 5 0 00-5-5z" clip-rule="evenodd" />
+            </svg>
+            Capital siempre a tu nombre
+          </li>
+          <li class="flex items-center gap-2">
+            <svg class="h-5 w-5 text-payflo-purple" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill-rule="evenodd" d="M12 4l7 3v5c0 4.4-3 8.4-7 9-4-0.6-7-4.6-7-9V7l7-3z" clip-rule="evenodd" />
+            </svg>
+            Rentas heredables
+          </li>
+        </ul>
+      </div>
+
+      <div class="animate-on-scroll delay-4 scroll-mt-20" id="video">
+        <div class="relative p-3 border-4 border-payflo-purple/70 rounded-2xl bg-white shadow-xl hover-zoom">
+          <video
+            id="hero-video"
+            src="/archivos/reelSOL.mp4"
+            controls
+            preload="metadata"
+            class="w-full h-auto block aspect-video object-cover rounded-lg"
+            aria-label="Video promocional de FinMayor"
+          ></video>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  let started = false;
+  const start = () => {
+    if (started) return;
+    started = true;
+    const video = document.getElementById('hero-video') as HTMLVideoElement;
+    if (video) {
+      video.play().catch(() => {});
+    }
+  };
+[
+    'animationiteration',
+    'animationstart',
+    'click',
+    'dblclick',
+    'mouseout',
+    'mouseenter',
+    'mousemove',
+    'mouseover',
+    'pointerout',
+    'pointerup',
+    'pointermove',
+    'pointerrawupdate',
+    'pointerover',
+    'pointerdown',
+    'blur',
+    'mousedown',
+    'mouseup',
+    'transitionrun',
+    'transitionstart',
+    'transitioncancel',
+    'transitionend',
+    'scroll',
+    'scrollend',
+  ].forEach((event) => document.addEventListener(event, start, { once: true }));
+</script>

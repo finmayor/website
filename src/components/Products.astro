@@ -1,0 +1,115 @@
+---
+const products = [
+  {
+    title: 'Renta Heredable Garantizada',
+    description: 'Renta mensual garantizada de por vida, con derecho hereditario.',
+    href: '/archivos/Renta Heredable Garantizada.pdf',
+    image: '/renta_amarrillo.svg',
+  },
+  {
+    title: 'Renta Heredable Estabilizada',
+    description: 'Renta estabilizada que protege tus ingresos de la variabilidad del mercado.',
+    href: '/archivos/Renta Heredable Estabilizada.pdf',
+    image: '/renta_rojo.svg',
+  },
+  {
+    title: 'Capitalización de APV para Herencia',
+    description: 'Estructura tu APV para transferirlo como herencia a tus seres queridos.',
+    href: '/archivos/Capitalización de APV.pdf',
+    image: '/renta_azul.svg',
+  },
+  {
+    title: 'Renta Heredable de APV',
+    description: 'Convierte tu ahorro previsional voluntario en una renta heredable.',
+    href: '/archivos/Renta Heredable de APV.pdf',
+    image: '/renta_verde.svg',
+  },
+];
+
+const icons = {
+  shield: 'M12 2l8 3v6c0 4.4-3.4 8.4-8 9-4.6-.6-8-4.6-8-9V5l8-3zm-1 14l-3-3 1.4-1.4L11 13.2l4.6-4.6L17 10l-6 6z',
+  scale: 'M12 3v18m-8-3a9 9 0 0116 0m0 0h-4m4 0v-4M6 18a9 9 0 01-4-7',
+  calculator: 'M6 2h12a2 2 0 012 2v16a2 2 0 01-2 2H6a2 2 0 01-2-2V4a2 2 0 012-2zm2 4v3h8V6H8zm0 6v2h2v-2H8zm0 4v2h2v-2H8zm4-4v2h2v-2h-2zm0 4v2h2v-2h-2zm4-4v8h2v-8h-2z',
+  coins: 'M12 6C8.7 6 6 6.9 6 8s2.7 2 6 2 6-.9 6-2-2.7-2-6-2zm-6 4c0 1.1 2.7 2 6 2s6-.9 6-2m-6 4c-3.3 0-6-.9-6-2m0 0v4c0 1.1 2.7 2 6 2s6-.9 6-2v-4m-6 4c-3.3 0-6-.9-6-2M10 7V5m4 2V5m-2 0V3',
+  certificate: 'M12 3l1.8.6 1.6-1.4 1 1.8 1.9.1-.6 1.8L19.5 8 18 9.2l.6 1.8-1.9.1-1 1.8-1.6-1.4L12 12l-1.8-.6-1.6 1.4-1-1.8-1.9-.1.6-1.8L4.5 8 6 6.8l-.6-1.8 1.9-.1 1-1.8 1.6 1.4L12 3zm0 6a3 3 0 100 6 3 3 0 000-6zm-3 8l2-1 1 4 1-4 2 1-2-5h-2l-2 5z',
+};
+---
+
+<section id="productos" class="min-h-full flex items-center bg-white relative overflow-hidden scroll-mt-20">
+  <div class="container-custom relative">
+    <div class="flex flex-col sm:flex-row items-center justify-between gap-8 px-4 max-w-5xl mx-auto sm:text-left text-center">
+      <h2 class="animate-on-scroll delay-0 text-3xl md:text-4xl font-bold whitespace-nowrap px-2">Nuestros productos</h2>
+      <p class="animate-on-scroll delay-1 text-lg md:text-xl text-gray-600 max-w-xl px-2">
+        Soluciones financieras exclusivas para la tercera edad. Descarga la información documentada.
+      </p>
+    </div>
+
+    <div class="mt-10 grid grid-cols-1 sm:grid-cols-2 gap-6 max-w-4xl mx-auto">
+      {products.map((product, index) => (
+        <a
+          href={product.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          class={`feature-card animate-on-scroll delay-${(index % 2) + 2} group block p-4`}
+        >
+          <div class="flex items-center gap-4">
+            <div class="flex-1 min-w-0">
+              <h3 class="text-base font-semibold transition-colors duration-300 group-hover:text-payflo-purple">
+                {product.title}
+              </h3>
+              <p class="mt-2 text-sm text-gray-600">{product.description}</p>
+              <span
+                class="mt-3 inline-flex items-center text-payflo-purple text-sm font-medium transition-all duration-300 group-hover:translate-x-1"
+              >
+                Ver documento
+                <svg class="h-4 w-4 ml-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                </svg>
+              </span>
+            </div>
+            <img
+              src={product.image}
+              alt={product.title}
+              loading="lazy"
+              class="w-20 h-auto flex-shrink-0"
+            />
+          </div>
+        </a>
+      ))}
+    </div>
+
+    <div class="mt-8 mx-auto max-w-xl">
+      <a
+        href="/archivos/Beneficio Tributario.xlsx"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="feature-card animate-on-scroll delay-2 group flex items-start gap-4 rounded-xl p-5"
+      >
+        <div
+          class="h-10 w-10 flex-shrink-0 rounded-lg bg-gradient-to-r from-payflo-purple to-payflo-blue flex items-center justify-center text-white transition-transform duration-300 group-hover:scale-110"
+        >
+          <svg
+            class="h-5 w-5 transition-transform duration-300 group-hover:rotate-12"
+            fill="currentColor"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <path d={icons.calculator} />
+          </svg>
+        </div>
+        <div>
+          <h3 class="text-base font-semibold transition-colors duration-300 group-hover:text-payflo-purple">
+            Beneficio Tributario de la Renta Heredable Estabilizada
+          </h3>
+          <p class="mt-2 text-sm text-gray-600">Simulador del beneficio tributario de la renta heredable estabilizada.</p>
+          <span class="mt-3 inline-flex items-center text-payflo-purple text-sm font-medium transition-all duration-300 group-hover:translate-x-1">
+            Descargar simulador
+            <svg class="h-4 w-4 ml-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+            </svg>
+          </span>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
