@@ -1,0 +1,3 @@
+- maybe footer shown and not scroll into
+- move products into the homepage
+- texto capitalizacion de apv para herencia

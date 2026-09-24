@@ -53,20 +53,19 @@ const url = new URL(Astro.url.pathname, site).toString();
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
   </head>
-  <body class="h-screen flex flex-col overflow-hidden">
+  <body>
     <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
     <Header />
-    <main id="main-content" class="flex-1 overflow-y-auto">
+    <main id="main-content">
       <slot />
+      <Footer />
     </main>
-    <Footer />
 
     <script>
       document.addEventListener('astro:page-load', () => {
         // ===== Scroll animations =====
         const animatedElements = document.querySelectorAll('.animate-on-scroll');
         if (animatedElements.length > 0) {
-          const scrollRoot = document.getElementById('main-content');
           const observer = new IntersectionObserver(
             (entries) => {
               entries.forEach((entry) => {
@@ -76,7 +75,7 @@ const url = new URL(Astro.url.pathname, site).toString();
                 }
               });
             },
-            { threshold: 0.1, root: scrollRoot }
+            { threshold: 0.1 }
           );
           animatedElements.forEach((element) => observer.observe(element));
         }

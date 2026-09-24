@@ -6,10 +6,15 @@ const navItems = [
   { name: 'Misión', href: '/mision' },
   { name: 'Contacto', href: '/contacto' },
 ];
+
+// Normalize the current path so trailing slashes don't break the highlight
+const pathname = Astro.url.pathname.replace(/\/+$/, '') || '/';
+const isActive = (href: string) =>
+  href === '/' ? pathname === '/' : pathname === href;
 ---
 
 <header
-  class="sticky top-0 z-50 w-full bg-white/80 backdrop-blur-md border-b border-gray-100"
+  class="static w-full bg-white border-b border-gray-100"
   role="banner"
 >
   <div class="container-custom flex items-center justify-between h-14">
@@ -19,7 +24,7 @@ const navItems = [
       aria-label="FinMayor inicio"
     >
       <img
-        src="/finmayor.svg"
+        src="/favicon.svg"
         alt="FinMayor"
         class="h-11 w-auto"
       />
@@ -30,7 +35,8 @@ const navItems = [
       {navItems.map((item) => (
         <a
           href={item.href}
-          class="text-gray-700 hover:text-payflo-purple focus:text-payflo-purple transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-payflo-purple focus:ring-offset-2 rounded px-2 py-1"
+          aria-current={isActive(item.href) ? 'page' : undefined}
+          class={`border-b-2 transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-payflo-purple focus:ring-offset-2 rounded px-2 py-1 ${isActive(item.href) ? 'border-payflo-purple text-payflo-purple font-semibold' : 'border-transparent text-gray-700 hover:text-payflo-purple'}`}
         >
           {item.name}
         </a>
@@ -59,7 +65,8 @@ const navItems = [
       {navItems.map((item, index) => (
         <a
           href={item.href}
-          class="block py-2 px-2 text-gray-700 hover:text-payflo-purple focus:text-payflo-purple transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-payflo-purple focus:ring-offset-2 rounded"
+          aria-current={isActive(item.href) ? 'page' : undefined}
+          class={`block py-2 px-2 rounded transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-payflo-purple focus:ring-offset-2 ${isActive(item.href) ? 'bg-payflo-purple/10 text-payflo-purple font-semibold' : 'text-gray-700 hover:text-payflo-purple'}`}
           style={`transition-delay: ${index * 50}ms;`}
         >
           {item.name}

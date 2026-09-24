@@ -1,110 +1,115 @@
 ---
+import BrandTitle from './BrandTitle.astro';
 ---
 
-<section class="-mt-6 min-h-full flex items-center overflow-hidden relative">
+<section class="min-h-screen py-12 overflow-hidden relative">
   <!-- Subtle background pattern with parallax effect -->
   <div class="absolute inset-0 opacity-5 parallax" data-speed="0.2">
     <div class="absolute inset-0 bg-repeat" style="background-image: url('/grid-pattern.svg')"></div>
   </div>
 
-  <div class="container-custom relative">
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-      <div>
-        <span
-          class="animate-on-scroll delay-0 inline-block px-4 py-1.5 rounded-full bg-payflo-purple/10 text-payflo-purple text-sm font-semibold mb-6"
-        >
-          Para personas mayores de 60 años
-        </span>
-        <h1 class="animate-on-scroll delay-0 text-4xl md:text-5xl lg:text-6xl font-bold leading-tight">
-          Ingresos <span class="gradient-text">perpetuos</span> garantizados
-        </h1>
-        <div class="animate-on-scroll delay-1 mt-6 flex flex-col sm:flex-row items-center gap-6">
-          <p class="text-xl text-gray-600 max-w-lg">
-            FinMayor transforma tus instrumentos de capitalización en rentas mensuales constantes y
-            heredables, para que vivas tranquilo sin comerte el capital.
-          </p>
-          <img
-            src="/logo.svg"
-            alt=""
-            aria-hidden="true"
-            class="h-44 w-44 flex-shrink-0"
-          />
-        </div>
-        <div class="animate-on-scroll delay-2 mt-8 flex flex-col sm:flex-row items-center gap-4">
-          <a href="/productos" class="btn btn-primary !px-12 !py-5 text-xl">Ver productos</a>
-          <button
-            type="button"
-            class="btn btn-secondary !px-12 !py-5 text-xl"
-            onclick="document.getElementById('hero-video').play(); document.getElementById('hero-video').scrollIntoView({ behavior: 'smooth', block: 'center' });"
-          >
-            Ver video
-          </button>
-        </div>
-        <ul class="animate-on-scroll delay-2 mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-gray-600">
-          <li class="flex items-center gap-2">
-            <svg class="h-5 w-5 text-payflo-purple" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-              <path fill-rule="evenodd" d="M12 2a5 5 0 00-5 5v3H6a1 1 0 00-1 1v10a1 1 0 001 1h12a1 1 0 001-1V11a1 1 0 00-1-1h-1V7a5 5 0 00-5-5z" clip-rule="evenodd" />
-            </svg>
-            Capital siempre a tu nombre
-          </li>
-          <li class="flex items-center gap-2">
-            <svg class="h-5 w-5 text-payflo-purple" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-              <path fill-rule="evenodd" d="M12 4l7 3v5c0 4.4-3 8.4-7 9-4-0.6-7-4.6-7-9V7l7-3z" clip-rule="evenodd" />
-            </svg>
-            Rentas heredables
-          </li>
-        </ul>
-      </div>
+  <!-- Full-width headline, outside the grid container -->
+  <div class="relative w-full px-4 md:px-6 lg:px-8 text-center mb-12">
+    <BrandTitle
+      tag="h1"
+      class="animate-on-scroll delay-0 leading-none text-6xl md:text-8xl lg:text-9xl"
+    />
+    <p class="animate-on-scroll delay-1 mt-1 font-times text-[#002060] text-xl max-w-2xl mx-auto">
+      Productos para usufructuar el patrimonio, en la tranquilidad de estar conservándolo
+    </p>
+  </div>
 
-      <div class="animate-on-scroll delay-4 scroll-mt-20" id="video">
-        <div class="relative p-3 border-4 border-payflo-purple/70 rounded-2xl bg-white shadow-xl hover-zoom">
-          <video
-            id="hero-video"
-            src="/archivos/reelSOL.mp4"
-            controls
-            preload="metadata"
-            class="w-full h-auto block aspect-video object-cover rounded-lg"
-            aria-label="Video promocional de FinMayor"
-          ></video>
+  <div class="container-custom relative">
+    <div class="mx-auto max-w-5xl">
+      <div class="grid grid-cols-1 md:grid-cols-2 items-stretch gap-8">
+        <!-- Video (left) -->
+        <div class="animate-on-scroll delay-4">
+          <div class="relative h-full p-3 border-4 border-payflo-purple/70 rounded-2xl bg-white shadow-xl">
+            <!-- Video placeholder (click to play) -->
+            <button
+              type="button"
+              id="video-placeholder"
+              class="group relative flex aspect-video w-full cursor-pointer flex-col items-center justify-center gap-5 overflow-hidden rounded-lg bg-gradient-to-br from-payflo-purple via-payflo-blue to-payflo-purple text-white md:max-[955px]:h-full"
+              aria-label="Reproducir video ilustrativo"
+            >
+              <span class="px-6 text-center text-2xl font-semibold tracking-wide sm:text-3xl md:text-4xl">
+                Ver Video Ilustrativo
+              </span>
+              <span class="flex h-14 w-14 md:h-16 md:w-16 items-center justify-center rounded-full bg-white/25 ring-4 ring-white/50 transition-transform duration-300 hover:scale-110">
+                <svg class="ml-1 h-6 w-6 md:h-7 md:w-7" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M8 5v14l11-7z" />
+                </svg>
+              </span>
+            </button>
+
+            <!-- Video (revealed on click) -->
+            <video
+              id="hero-video"
+              src="/archivos/reelSOL.mp4"
+              controls
+              playsinline
+              preload="none"
+              class="hidden aspect-video w-full rounded-lg md:max-[955px]:h-full md:max-[955px]:object-cover"
+              aria-label="Video promocional de FinMayor"
+            ></video>
+
+            <!-- No-JS fallback: show the video directly instead of the placeholder -->
+            <noscript>
+              <style>
+                #video-placeholder {
+                  display: none !important;
+                }
+                #hero-video {
+                  display: block !important;
+                }
+              </style>
+            </noscript>
+          </div>
         </div>
+
+        <!-- Ver productos button (right, same size as the video) -->
+        <a
+          href="/productos"
+          class="animate-on-scroll delay-2 group block h-full w-full p-3 border-4 border-payflo-purple/70 rounded-2xl bg-white shadow-xl"
+          aria-label="Nuestros productos, ver descripción"
+        >
+          <span class="flex h-full w-full flex-col items-center justify-center gap-6 rounded-lg bg-gradient-to-br from-payflo-purple via-payflo-blue to-payflo-purple p-6 text-center text-white">
+            <span class="px-6 text-center text-2xl font-semibold tracking-wide sm:text-3xl md:text-4xl">
+              Leer Descripción Productos
+            </span>
+            <span class="flex h-14 w-14 md:h-16 md:w-16 items-center justify-center rounded-full bg-white text-payflo-purple shadow-md transition-transform duration-300 hover:scale-110">
+              <svg class="h-6 w-6 md:h-7 md:w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+              </svg>
+            </span>
+          </span>
+        </a>
       </div>
     </div>
   </div>
 </section>
 
 <script>
-  let started = false;
-  const start = () => {
-    if (started) return;
-    started = true;
+  // Astro view transitions re-create the DOM on each navigation, so the
+  // placeholder/video elements are new every time the page is visited and the
+  // click listener must be re-attached on every `astro:page-load`.
+  document.addEventListener('astro:page-load', () => {
+    const placeholder = document.getElementById('video-placeholder');
     const video = document.getElementById('hero-video') as HTMLVideoElement;
-    if (video) {
+    if (!placeholder || !video || placeholder.dataset.initialized) return;
+    placeholder.dataset.initialized = 'true';
+
+    placeholder.addEventListener('click', async () => {
+      placeholder.classList.add('hidden');
+      video.classList.remove('hidden');
       video.play().catch(() => {});
-    }
-  };
-[
-    'animationiteration',
-    'animationstart',
-    'click',
-    'dblclick',
-    'mouseout',
-    'mouseenter',
-    'mousemove',
-    'mouseover',
-    'pointerout',
-    'pointerup',
-    'pointermove',
-    'pointerrawupdate',
-    'pointerover',
-    'pointerdown',
-    'blur',
-    'mousedown',
-    'mouseup',
-    'transitionrun',
-    'transitionstart',
-    'transitioncancel',
-    'transitionend',
-    'scroll',
-    'scrollend',
-  ].forEach((event) => document.addEventListener(event, start, { once: true }));
+      try {
+        if (video.requestFullscreen) {
+          await video.requestFullscreen();
+        }
+      } catch {
+        // Fullscreen unavailable — video still plays inline
+      }
+    });
+  });
 </script>
