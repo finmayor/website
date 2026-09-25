@@ -56,10 +56,10 @@ const url = new URL(Astro.url.pathname, site).toString();
   <body>
     <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
     <Header />
-    <main id="main-content">
+    <main id="main-content" class="flex-1 flex flex-col">
       <slot />
-      <Footer />
     </main>
+    <Footer />
 
     <script>
       document.addEventListener('astro:page-load', () => {

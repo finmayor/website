@@ -2,7 +2,7 @@
 import BrandTitle from './BrandTitle.astro';
 ---
 
-<section class="min-h-screen py-12 overflow-hidden relative">
+<section class="flex-1 py-12 overflow-hidden relative">
   <!-- Subtle background pattern with parallax effect -->
   <div class="absolute inset-0 opacity-5 parallax" data-speed="0.2">
     <div class="absolute inset-0 bg-repeat" style="background-image: url('/grid-pattern.svg')"></div>
@@ -12,9 +12,9 @@ import BrandTitle from './BrandTitle.astro';
   <div class="relative w-full px-4 md:px-6 lg:px-8 text-center mb-28">
     <BrandTitle
       tag="h1"
-      class="animate-on-scroll delay-0 leading-none text-6xl md:text-8xl lg:text-9xl"
+      class="hero-title-fit animate-on-scroll delay-0 leading-none text-[clamp(2.5rem,calc((100vw_-_2rem)/6.5),8rem)]"
     />
-    <p class="animate-on-scroll delay-1 mt-1 font-times text-[#002060] text-xl max-w-2xl mx-auto">
+    <p class="animate-on-scroll delay-1 mt-4 font-times text-[#002060] text-xl max-w-2xl mx-auto">
       Productos para usufructuar el patrimonio, en la tranquilidad de estar conservándolo
     </p>
   </div>
@@ -29,7 +29,7 @@ import BrandTitle from './BrandTitle.astro';
             <button
               type="button"
               id="video-placeholder"
-              class="group relative flex aspect-video md:aspect-auto md:h-full w-full cursor-pointer flex-col items-center justify-center gap-6 overflow-hidden rounded-lg bg-gradient-to-br from-payflo-purple via-payflo-blue to-payflo-purple text-white p-6"
+              class="group relative flex w-full cursor-pointer flex-col items-center justify-center gap-6 overflow-hidden rounded-lg bg-gradient-to-br from-payflo-purple via-payflo-blue to-payflo-purple text-white p-6 md:h-full"
               aria-label="Reproducir video ilustrativo"
             >
               <span class="px-6 text-center text-2xl font-semibold tracking-wide sm:text-3xl md:text-4xl">
@@ -112,4 +112,27 @@ import BrandTitle from './BrandTitle.astro';
       }
     });
   });
+</script>
+
+<script>
+  // Keep the FINMAYOR wordmark inside its container even when the device has
+  // "large text"/font zoom enabled: measure the rendered text and shrink it
+  // only when it overflows (otherwise the CSS clamp keeps sizing it).
+  const fitTitle = () => {
+    const title = document.querySelector('.hero-title-fit') as HTMLElement | null;
+    if (!title) return;
+    // Let the CSS clamp size it, then check the real rendered width.
+    title.style.fontSize = '';
+    const available = Math.max(title.clientWidth - 8, 0); // room for the text-shadow
+    if (available <= 0) return;
+    const needed = title.scrollWidth;
+    if (needed > available) {
+      const cssSize = parseFloat(getComputedStyle(title).fontSize) || 16;
+      title.style.fontSize = `${(cssSize * (available / needed) * 0.98).toFixed(1)}px`;
+    }
+  };
+
+  document.addEventListener('astro:page-load', fitTitle);
+  window.addEventListener('resize', fitTitle);
+  if (document.fonts?.ready) document.fonts.ready.then(fitTitle);
 </script>
