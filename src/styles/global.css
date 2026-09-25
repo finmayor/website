@@ -181,6 +181,16 @@ body {
   transform: translateY(-5px);
 }
 
+/* ===== Grid Pattern Background (CSS-only replacement for grid-pattern.svg) =====
+   Same 20x20 grid look, but painted from gradients: zero network requests,
+   so the background (an LCP candidate) paints immediately. */
+.bg-grid-pattern {
+  background-image:
+    linear-gradient(to right, currentColor 1px, transparent 1px),
+    linear-gradient(to bottom, currentColor 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
 /* ===== Header Scroll Effect ===== */
 header {
   transition: all 0.3s ease;
