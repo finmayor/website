@@ -9,7 +9,7 @@ import BrandTitle from './BrandTitle.astro';
   </div>
 
   <!-- Full-width headline, outside the grid container -->
-  <div class="relative w-full px-4 md:px-6 lg:px-8 text-center mb-12">
+  <div class="relative w-full px-4 md:px-6 lg:px-8 text-center mb-28">
     <BrandTitle
       tag="h1"
       class="animate-on-scroll delay-0 leading-none text-6xl md:text-8xl lg:text-9xl"
@@ -24,18 +24,18 @@ import BrandTitle from './BrandTitle.astro';
       <div class="grid grid-cols-1 md:grid-cols-2 items-stretch gap-8">
         <!-- Video (left) -->
         <div class="animate-on-scroll delay-4">
-          <div class="relative h-full p-3 border-4 border-payflo-purple/70 rounded-2xl bg-white shadow-xl">
+          <div class="relative h-full p-3 border-4 border-payflo-purple/70 rounded-2xl bg-white shadow-xl flex flex-col justify-center">
             <!-- Video placeholder (click to play) -->
             <button
               type="button"
               id="video-placeholder"
-              class="group relative flex aspect-video w-full cursor-pointer flex-col items-center justify-center gap-5 overflow-hidden rounded-lg bg-gradient-to-br from-payflo-purple via-payflo-blue to-payflo-purple text-white md:max-[955px]:h-full"
+              class="group relative flex aspect-video md:aspect-auto md:h-full w-full cursor-pointer flex-col items-center justify-center gap-6 overflow-hidden rounded-lg bg-gradient-to-br from-payflo-purple via-payflo-blue to-payflo-purple text-white p-6"
               aria-label="Reproducir video ilustrativo"
             >
               <span class="px-6 text-center text-2xl font-semibold tracking-wide sm:text-3xl md:text-4xl">
                 Ver Video Ilustrativo
               </span>
-              <span class="flex h-14 w-14 md:h-16 md:w-16 items-center justify-center rounded-full bg-white/25 ring-4 ring-white/50 transition-transform duration-300 hover:scale-110">
+              <span class="flex h-14 w-14 md:h-16 md:w-16 items-center justify-center rounded-full bg-white text-payflo-purple shadow-md transition-transform duration-300 hover:scale-110">
                 <svg class="ml-1 h-6 w-6 md:h-7 md:w-7" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                   <path d="M8 5v14l11-7z" />
                 </svg>
@@ -49,8 +49,8 @@ import BrandTitle from './BrandTitle.astro';
               controls
               playsinline
               preload="none"
-              class="hidden aspect-video w-full rounded-lg md:max-[955px]:h-full md:max-[955px]:object-cover"
-              aria-label="Video promocional de FinMayor"
+              class="hidden aspect-video w-full rounded-lg"
+              aria-label="Video promocional de FINMAYOR"
             ></video>
 
             <!-- No-JS fallback: show the video directly instead of the placeholder -->
