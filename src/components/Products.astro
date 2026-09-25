@@ -59,7 +59,8 @@ const products = [
                   href={product.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="inline-flex items-center text-payflo-purple text-sm font-medium transition-all duration-300 hover:translate-x-1"
+                  data-astro-prefetch="false"
+                  class="inline-flex items-center text-payflo-purple text-sm font-medium transition-transform duration-300 hover:translate-x-1"
                 >
                   Leer documento
                   <svg class="h-4 w-4 ml-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
@@ -71,7 +72,8 @@ const products = [
                     href={product.simulatorHref}
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="inline-flex items-center text-payflo-purple text-sm font-medium transition-all duration-300 hover:translate-x-1"
+                    data-astro-prefetch="false"
+                    class="inline-flex items-center text-payflo-purple text-sm font-medium transition-transform duration-300 hover:translate-x-1"
                   >
                     {product.simulatorLabel ?? 'Descargar simulador'}
                     <svg class="h-4 w-4 ml-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
