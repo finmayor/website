@@ -10,8 +10,5 @@ export default defineConfig({
   integrations: [sitemap()],
   vite: {
     plugins: [tailwindcss()],
-    server: {
-      allowedHosts: ['0b3e-186-189-73-60.ngrok-free.app'],
-    },
   },
 });
