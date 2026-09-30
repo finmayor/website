@@ -1,5 +1,6 @@
 ---
 import BrandTitle from './BrandTitle.astro';
+import CarruselText from './CarruselText.astro';
 ---
 
 <section class="flex-1 py-12 overflow-hidden relative">
@@ -8,15 +9,20 @@ import BrandTitle from './BrandTitle.astro';
     <div class="absolute inset-0 bg-grid-pattern"></div>
   </div>
 
-  <!-- Full-width headline, outside the grid container -->
-  <div class="relative w-full px-4 md:px-6 lg:px-8 text-center mb-28">
+  <!-- Full-width headline, outside the grid container.
+       The bottom margin is the only spacing between the carousel and the cards
+       below, so it sets that gap on its own. -->
+  <div class="relative w-full px-4 md:px-6 lg:px-8 text-center mb-10 md:mb-12">
     <BrandTitle
       tag="h1"
       class="hero-title-fit animate-on-scroll delay-0 leading-none text-[clamp(2.5rem,calc((100vw_-_2rem)/6.5),8rem)]"
     />
-    <p class="animate-on-scroll delay-1 mt-4 font-times text-[#002060] text-xl max-w-2xl mx-auto">
+    <p class="animate-on-scroll delay-1 mt-1 font-times text-[#002060] text-xl max-w-2xl mx-auto">
       Productos para usufructuar el patrimonio, en la tranquilidad de estar conservándolo
     </p>
+    <div class="animate-on-scroll delay-2 mt-8">
+      <CarruselText palette="pastel" />
+    </div>
   </div>
 
   <div class="container-custom relative">

@@ -1,0 +1,56 @@
+---
+import Layout from '../layouts/Layout.astro';
+import CarruselText from '../components/CarruselText.astro';
+import { PALETTES, colorFor, SWATCH_ALPHA, type PaletteName } from '../data/palettes';
+
+// Temporary preview harness: one live carousel per palette plus the full 10-swatch
+// set, so the options can be compared at real size and real contrast.
+const samples = [
+  'Convierte tu patrimonio en renta mensual',
+  '¿Por qué no recibir un ingreso mensual sin tener que preocuparte de rescates?',
+  '¿Sabías que, salvo excepciones, tus inversiones en EEUU están afectas?',
+  '¿Por qué no cambiar el arriendo cacho por una renta del 3,5% anual?',
+];
+---
+
+<Layout title="Paletas del carrusel">
+  <section class="section">
+    <div class="container-custom space-y-16">
+      {
+        Object.entries(PALETTES).map(([key, p]) => (
+          <div data-palette-block={key}>
+            <header class="mb-6 flex items-baseline gap-3">
+              <h2 class="text-2xl font-semibold text-payflo-purple">{p.label}</h2>
+              <code class="text-sm text-payflo-dark/60">{key}</code>
+              <span class="text-sm text-payflo-dark/60">{p.note}</span>
+            </header>
+
+            {/* Long interval so a screenshot catches a phrase rather than a blank. */}
+            <CarruselText palette={key as PaletteName} interval={600000} label={`Carrusel ${p.label}`} />
+
+            <div class="mt-6 grid gap-4 sm:grid-cols-2">
+              {samples.map((s, i) => (
+                <div class="font-times rounded-2xl shadow-sm" style={`background-color:color-mix(in srgb, ${colorFor(p, i)} ${Math.round(SWATCH_ALPHA * 100)}%, transparent);color:${p.text}`}>
+                  <p class="px-5 py-6">{s}</p>
+                </div>
+              ))}
+            </div>
+
+            {/* The 10 swatches in carousel order, with the phrase number each maps to. */}
+            <div class="mt-4 grid grid-cols-10 gap-1.5">
+              {p.colors.map((c, i) => (
+                <div
+                  class="flex h-14 items-end justify-center rounded-lg pb-1 text-xs font-semibold"
+                  style={`background-color:${c};color:${p.text}`}
+                  title={`${p.label} · frase ${i + 1} · ${c}`}
+                >
+                  {i + 1}
+                </div>
+              ))}
+            </div>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+</Layout>

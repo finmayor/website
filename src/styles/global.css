@@ -323,3 +323,81 @@ nav a[aria-current='page']:hover::after {
   text-decoration: none;
   z-index: 1000;
 }
+
+/* ===== Product card reveal =====
+   A card sits at a snug, content-driven width and grows into the slack its
+   column already reserves when hovered, opening to show its `aiSummary`. The
+   card's own layout is untouched — the image, title, slogan and links keep their
+   existing classes.
+
+   Width is driven by `max-width` rather than `width` on purpose. The card's
+   max-content width is enormous (its summary paragraph alone measures ~6000px,
+   since nothing wraps at max-content), so `width: fit-content` would resolve to
+   the full column and the cap would never bind. With `max-width` binding instead,
+   the cap *is* the width, and the two states are both plain lengths — which is
+   also what makes the growth animatable. `max-content` would not interpolate.
+
+   `grid-template-rows: 0fr -> 1fr` opens the summary to its real height, so there
+   is no fixed number to re-tune whenever `aiSummary` changes — the failure mode
+   of the `max-height` trick this replaces. `data-expanded` is written by the
+   component script, which is also what guarantees only one card is ever open. */
+[data-product-card] {
+  width: 100%;
+  max-width: 100%;
+  justify-self: center;
+  transition: max-width 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (min-width: 640px) {
+  [data-product-card] {
+    width: fit-content;
+    max-width: 30rem;
+  }
+
+  [data-product-card][data-expanded='true'] {
+    max-width: 65ch;
+  }
+}
+
+.pp-card__ai {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pp-card__ai > div {
+  min-height: 0;
+  overflow: hidden;
+}
+
+[data-product-card][data-expanded='true'] .pp-card__ai {
+  grid-template-rows: 1fr;
+}
+
+/* Spacing lives on the innermost element, never on the `overflow: hidden` child:
+   there it would count toward the collapsed box and leave a permanent gap. One
+   `mt` only — an earlier `pt` as well put the accent rule a full line above the
+   text it belongs to. */
+.pp-card__ai-text {
+  @apply mt-3 pl-4 text-sm leading-relaxed text-payflo-dark/80 border-l-2;
+  /* The product's own brand colour, carried over from the card artwork. */
+  border-left-color: var(--accent, var(--color-payflo-purple));
+  opacity: 0;
+  transition: opacity 200ms ease 0ms;
+}
+
+/* Fades in just after the card starts growing, and out immediately on the way
+   back — same asymmetry as the reference's rail transition. */
+[data-product-card][data-expanded='true'] .pp-card__ai-text {
+  opacity: 1;
+  transition: opacity 300ms ease 100ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-product-card],
+  .pp-card__ai,
+  .pp-card__ai-text {
+    transition-duration: 0ms;
+    transition-delay: 0ms;
+  }
+}
