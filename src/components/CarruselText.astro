@@ -1,0 +1,653 @@
+---
+/**
+ * Rotating text carousel for the hero.
+ *
+ * Progressive enhancement: the first phrase is rendered visible and the rest are
+ * hidden, so with JavaScript disabled the component still shows real content.
+ * `data-enhanced` is set by the script once the overlay/measurement machinery is
+ * ready, and every visual upgrade hangs off that attribute.
+ */
+import { PALETTES, colorFor, SWATCH_ALPHA, type PaletteName } from '../data/palettes';
+
+type Phrase = string | { list: string[] };
+
+const texts: Phrase[] = [
+  '¿Por qué no recibir un ingreso mensual sin tener que preocuparte de rescates y vencimientos, o de la liquidez circunstancial de tu arrendatario cada mes?',
+  '¿Por qué no habilitar una buena renta mensual desde tu APV, conservando íntegramente el capital para las siguientes generaciones?',
+  '¿Sabías que, salvo excepciones, tus inversiones en EEUU están afectas a doble impuesto a la herencia?',
+  '¿Tiene sentido seguir siendo arrendador sabiendo que existe un canon harto mayor que el estándar, que desde el 2006 a la fecha tuvo cero vacancias, y además sin filtraciones, calefones o atrasos de pago?',
+  {
+    list: [
+      'Convierte tu patrimonio en renta mensual',
+      'Sin nunca comerte el capital',
+      'Perpetuándolo hasta heredarlo',
+      'Sin delegarnos la custodia del dinero',
+      'Sin plazos ni costos de salida',
+      'Beneficio tributario (diferente Art.107)',
+      'Sin vencimientos, arrendatarios, etc',
+    ],
+  },
+  '¿Te gustaría saber que podrías multiplicar por veces el APV a heredar, al descubrir que, contrariamente a la creencia, la mayor volatilidad genera mayor rentabilidad en el largo plazo?',
+  '¿Por qué no cambiar los paupérrimos depósitos de corto plazo por reales instrumentos de renta, de excelentes tasas fijas congelables hasta por 30 años, que no se daban desde el 2006?',
+  'Recupera el equivalente a gran parte del Impuesto a la Renta que pagaste al haber ganado el capital que vayas a invertir en una Renta Heredable Estabilizada.',
+  'Para ti puede que sea poco relevante aumentar la rentabilidad, pero para quienes ayudas, sí lo sería, ¡y mucho! Aumenta tus aportes de beneficencia sin aumentar el capital dedicado a ello.',
+  '¿Por qué no cambiar el arriendo cacho por una renta del 3,5% anual en dólares hasta por 30 años y con la garantía de pago del Tesoro de EEUU?',
+];
+
+interface Props {
+  /**
+   * Preview only: `?palette=vibrant` on the URL overrides the palette, so the
+   * options can be compared without editing this file.
+   */
+  interval?: number;
+  /** Pause the timer while the pointer is over the carousel. */
+  pauseOnHover?: boolean;
+  /** Render prev/next, dots and a pause button. */
+  showControls?: boolean;
+  /** Wrap around at the end instead of stopping. */
+  loop?: boolean;
+  /** Accessible name for the carousel region. */
+  label?: string;
+  /** Override the default phrases. */
+  phrases?: Phrase[];
+  /** Which background palette to use: corporate | warm | vibrant | pastel. */
+  palette?: PaletteName;
+}
+
+const {
+  interval = 7000,
+  pauseOnHover = true,
+  showControls = true,
+  loop = true,
+  label = 'Mensajes destacados',
+  phrases = texts,
+  palette: paletteProp,
+} = Astro.props;
+
+// Preview hook: `?palette=vibrant` wins over the prop, so palettes can be
+// compared in the browser without editing this file.
+const requested = paletteProp ?? Astro.url.searchParams.get('palette');
+const paletteName = (
+  requested && requested in PALETTES ? requested : 'corporate'
+) as PaletteName;
+
+const count = phrases.length;
+const palette = PALETTES[paletteName] ?? PALETTES.corporate;
+
+/** Plain-text version of a phrase, used for the screen-reader status region. */
+const toPlainText = (phrase: Phrase) =>
+  typeof phrase === 'string' ? phrase : phrase.list.join(', ');
+---
+
+<div
+  class="carrusel mx-auto max-w-3xl"
+  data-carrusel
+  data-interval={interval}
+  data-pause-on-hover={pauseOnHover ? 'true' : 'false'}
+  data-loop={loop ? 'true' : 'false'}
+  data-show-controls={showControls ? 'true' : 'false'}
+  data-palette={paletteName}
+>
+  <div
+    class="carrusel__viewport"
+    data-viewport
+    role="group"
+    aria-roledescription="carrusel"
+    aria-label={label}
+    aria-live="off"
+    tabindex="0"
+  >
+    {
+      phrases.map((phrase, i) => (
+        <div
+          class="carrusel__slide"
+          data-slide
+          data-active={i === 0 ? 'true' : 'false'}
+          aria-hidden={i === 0 ? 'false' : 'true'}
+          inert={i === 0 ? undefined : true}
+          style={`background-color:color-mix(in srgb, ${colorFor(palette, i)} ${Math.round(SWATCH_ALPHA * 100)}%, transparent);color:${palette.text}`}
+        >
+          <div
+            class={`carrusel__body font-times ${
+              // A single sentence carries a much larger size than a 7-item list,
+              // which is already close to the height budget for the box.
+              typeof phrase === 'string'
+                ? 'text-2xl sm:text-3xl md:text-4xl'
+                : 'text-lg sm:text-xl md:text-2xl'
+            }`}
+            data-slide-body
+            data-kind={typeof phrase === 'string' ? 'text' : 'list'}
+          >
+            {typeof phrase === 'string' ? (
+              <p>{phrase}</p>
+            ) : (
+              <ul class="list-disc space-y-1 pl-5 text-left">
+                {phrase.list.map((item) => (
+                  <li>{item}</li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </div>
+      ))
+    }
+  </div>
+
+  {
+    showControls && (
+      <div class="carrusel__controls" data-controls>
+        <button type="button" class="carrusel__btn" data-prev aria-label="Frase anterior">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 5l-7 7 7 7" />
+          </svg>
+        </button>
+
+        <div class="carrusel__dots" data-dots role="group" aria-label="Ir a una frase">
+          {phrases.map((_, i) => (
+            <button
+              type="button"
+              class="carrusel__dot"
+              data-dot={i}
+              aria-label={`Ir a la frase ${i + 1}`}
+              aria-current={i === 0 ? 'true' : 'false'}
+            />
+          ))}
+        </div>
+
+        <button type="button" class="carrusel__btn" data-next aria-label="Frase siguiente">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          class="carrusel__btn carrusel__btn--pause"
+          data-pause
+          aria-label="Pausar"
+        >
+          <svg data-icon-pause viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" />
+          </svg>
+          <svg data-icon-play viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" hidden>
+            <path d="M8 5v14l11-7z" />
+          </svg>
+        </button>
+      </div>
+    )
+  }
+
+  <!-- Autoplay is never announced; this region only speaks on manual navigation. -->
+  <p class="sr-only" aria-live="polite" data-status></p>
+</div>
+
+<style>
+  /* ===== No-JS baseline =====
+     Only the active phrase participates in layout, so the component collapses
+     to a single block of text. Upgraded to an overlay once the script runs. */
+  .carrusel__slide {
+    display: none;
+  }
+
+  .carrusel__slide[data-active='true'] {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .carrusel__viewport {
+    text-align: center;
+  }
+
+  .carrusel__viewport:focus-visible {
+    outline: 2px solid var(--color-payflo-purple);
+    outline-offset: 8px;
+    border-radius: 4px;
+  }
+
+  /* Controls are useless without JS, so they stay hidden until enhanced. */
+  .carrusel__controls {
+    display: none;
+  }
+
+  /* ===== Enhanced overlay =====
+     Slides leave the flow and fill the box, which lets the crossfade run and
+     keeps each phrase vertically centred in the tallest one. Heights are
+     measured from [data-slide-body] rather than the slide, since a slide that
+     fills the box would otherwise report the box back to the measurer. */
+  .carrusel[data-enhanced='true'] .carrusel__viewport {
+    position: relative;
+    transition: height 0.45s ease;
+  }
+
+  .carrusel[data-enhanced='true'] .carrusel__slide {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transform: translateY(10px);
+    pointer-events: none;
+    transition:
+      opacity 0.6s ease,
+      transform 0.6s ease;
+  }
+
+  .carrusel[data-enhanced='true'] .carrusel__slide[data-active='true'] {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+
+  /* The flat colour sits on the slide so it crossfades with the text. The
+     hairline keeps adjacent shades readable as a card edge, not a colour band. */
+  .carrusel__slide {
+    border-radius: 1rem;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-payflo-purple) 12%, transparent);
+  }
+
+  /* Padding lives on the measured body, so the fill behind it grows with the
+     text rather than clipping it. */
+  .carrusel__body {
+    width: 100%;
+    padding: 2rem 1.75rem;
+  }
+
+  .carrusel[data-enhanced='true'][data-show-controls='true'] .carrusel__controls {
+    display: flex;
+  }
+
+  .carrusel__controls {
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+    flex-wrap: wrap;
+  }
+
+  .carrusel__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 9999px;
+    border: 2px solid color-mix(in srgb, var(--color-payflo-purple) 35%, transparent);
+    background-color: white;
+    color: var(--color-payflo-purple);
+    cursor: pointer;
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease,
+      transform 0.2s ease;
+  }
+
+  .carrusel__btn:hover {
+    background-color: var(--color-payflo-purple);
+    color: white;
+  }
+
+  .carrusel__btn:active {
+    transform: scale(0.92);
+  }
+
+  .carrusel__btn svg {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .carrusel__dots {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    flex-wrap: wrap;
+  }
+
+  .carrusel__dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    padding: 0;
+    border-radius: 9999px;
+    border: none;
+    background-color: color-mix(in srgb, var(--color-payflo-purple) 25%, transparent);
+    cursor: pointer;
+    transition:
+      background-color 0.2s ease,
+      width 0.2s ease;
+  }
+
+  .carrusel__dot:hover {
+    background-color: color-mix(in srgb, var(--color-payflo-purple) 55%, transparent);
+  }
+
+  .carrusel__dot[aria-current='true'] {
+    background-color: var(--color-payflo-purple);
+    width: 1.5rem;
+  }
+
+  /* Respect the OS setting: no crossfade, no drifting box. */
+  @media (prefers-reduced-motion: reduce) {
+    .carrusel[data-enhanced='true'] .carrusel__viewport,
+    .carrusel[data-enhanced='true'] .carrusel__slide,
+    .carrusel__btn,
+    .carrusel__dot {
+      transition: none !important;
+    }
+
+    .carrusel[data-enhanced='true'] .carrusel__slide {
+      transform: none;
+    }
+  }
+</style>
+
+<script>
+  type Source = 'auto' | 'manual' | 'api';
+
+  interface CarruselController {
+    next(): void;
+    prev(): void;
+    goTo(index: number): void;
+    play(): void;
+    pause(): void;
+    toggle(): void;
+    readonly index: number;
+    readonly count: number;
+    readonly isPlaying: boolean;
+    destroy(): void;
+  }
+
+  declare global {
+    interface Window {
+      finmayorCarrusels?: CarruselController[];
+    }
+  }
+
+  const instances: CarruselController[] = [];
+
+  function initCarrusel(root: HTMLElement): void {
+    if (root.dataset.initialized) return;
+    root.dataset.initialized = 'true';
+
+    const viewport = root.querySelector<HTMLElement>('[data-viewport]');
+    const slides = Array.from(root.querySelectorAll<HTMLElement>('[data-slide]'));
+    if (!viewport || slides.length === 0) {
+      delete root.dataset.initialized;
+      return;
+    }
+
+    const dots = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-dot]'));
+    const prevBtn = root.querySelector<HTMLButtonElement>('[data-prev]');
+    const nextBtn = root.querySelector<HTMLButtonElement>('[data-next]');
+    const pauseBtn = root.querySelector<HTMLButtonElement>('[data-pause]');
+    const iconPause = root.querySelector<SVGElement>('[data-icon-pause]');
+    const iconPlay = root.querySelector<SVGElement>('[data-icon-play]');
+    const status = root.querySelector<HTMLElement>('[data-status]');
+
+    const interval = Number(root.dataset.interval ?? 7000);
+    const loop = root.dataset.loop !== 'false';
+    const pauseOnHover = root.dataset.pauseOnHover !== 'false';
+    const count = slides.length;
+
+    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    let index = 0;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    let userPaused = false;
+    let destroyed = false;
+    /** Transient reasons to hold the carousel still. Any one of them is enough. */
+    const suspended = new Set<string>();
+    /**
+     * Suspends that express where the user's attention is. An explicit `play()`
+     * clears these, because clicking "Reanudar" with the pointer still resting on
+     * the carousel is a deliberate instruction that should win.
+     */
+    const ATTENTION = ['hover', 'focus'];
+
+    const plainText = (slide: HTMLElement) =>
+      (slide.textContent ?? '').replace(/\s+/g, ' ').trim();
+
+    const stopTimer = () => {
+      if (timer !== null) {
+        clearTimeout(timer);
+        timer = null;
+      }
+    };
+
+    const shouldRun = () =>
+      !userPaused && !motionQuery.matches && suspended.size === 0;
+
+    const syncPauseButton = () => {
+      if (!pauseBtn || !iconPause || !iconPlay) return;
+      // Reflects the user's explicit choice only. A transient suspend (hover,
+      // focus, off-screen) must not flip the button, or the control would appear
+      // to change state every time the pointer passed over it.
+      const wantsPlay = !userPaused;
+      iconPause.toggleAttribute('hidden', !wantsPlay);
+      iconPlay.toggleAttribute('hidden', wantsPlay);
+      pauseBtn.setAttribute('aria-label', wantsPlay ? 'Pausar' : 'Reanudar');
+    };
+
+    const startTimer = () => {
+      stopTimer();
+      if (!shouldRun() || destroyed) return;
+      timer = setTimeout(() => goTo(index + 1, 'auto'), interval);
+    };
+
+    /** Pin the box to the tallest phrase so the hero never reflows per rotation. */
+    const measure = () => {
+      if (destroyed) return;
+      let tallest = 0;
+      for (const slide of slides) {
+        const body = slide.querySelector<HTMLElement>('[data-slide-body]') ?? slide;
+        tallest = Math.max(tallest, body.offsetHeight);
+      }
+      if (tallest > 0) viewport.style.height = `${tallest}px`;
+    };
+
+    const applyIndex = () => {
+      slides.forEach((slide, i) => {
+        const active = i === index;
+        slide.dataset.active = String(active);
+        slide.setAttribute('aria-hidden', String(!active));
+        // `inert` (not just aria-hidden) keeps off-screen phrases out of the
+        // tab order and unselectable.
+        slide.toggleAttribute('inert', !active);
+      });
+      dots.forEach((dot, i) => {
+        dot.setAttribute('aria-current', String(i === index));
+      });
+    };
+
+    const emit = (name: string, detail: Record<string, unknown>) => {
+      root.dispatchEvent(
+        new CustomEvent(name, { detail, bubbles: true })
+      );
+    };
+
+    function goTo(target: number, source: Source = 'api') {
+      if (destroyed) return;
+      let next = target;
+      if (next < 0) {
+        if (!loop) return;
+        next = count - 1;
+      } else if (next >= count) {
+        if (!loop) {
+          // Reached the end: settle on the last phrase and stop.
+          stopTimer();
+          userPaused = true;
+          syncPauseButton();
+          if (index !== count - 1) {
+            index = count - 1;
+            applyIndex();
+            emit('carrusel:change', { index, count, source });
+          }
+          return;
+        }
+        next = 0;
+      }
+
+      index = next;
+      applyIndex();
+      // Restart the clock so manual interaction buys a full interval.
+      startTimer();
+      emit('carrusel:change', { index, count, source });
+
+      // Autoplay stays silent; only deliberate navigation is announced.
+      if (source !== 'auto' && status) {
+        status.textContent = `Frase ${index + 1} de ${count}: ${plainText(slides[index])}`;
+      }
+    }
+
+    const api: CarruselController = {
+      next: () => goTo(index + 1, 'manual'),
+      prev: () => goTo(index - 1, 'manual'),
+      goTo: (i: number) => goTo(i, 'manual'),
+      play: () => {
+        userPaused = false;
+        for (const reason of ATTENTION) suspended.delete(reason);
+        syncPauseButton();
+        startTimer();
+        emit('carrusel:play', { index, count });
+      },
+      pause: () => {
+        userPaused = true;
+        stopTimer();
+        syncPauseButton();
+        emit('carrusel:pause', { index, count });
+      },
+      toggle: () => (userPaused ? api.play() : api.pause()),
+      get index() {
+        return index;
+      },
+      get count() {
+        return count;
+      },
+      get isPlaying() {
+        return shouldRun();
+      },
+      destroy() {
+        destroyed = true;
+        stopTimer();
+        resizeHandler();
+        document.removeEventListener('visibilitychange', onVisibility);
+        motionQuery.removeEventListener('change', onMotionChange);
+        observer?.disconnect();
+        delete (root as HTMLElement & { __carrusel?: CarruselController }).__carrusel;
+        delete root.dataset.initialized;
+      },
+    };
+
+    // ===== Interactions =====
+
+    const onEnter = (reason: string, on: boolean) => {
+      if (on) suspended.add(reason);
+      else suspended.delete(reason);
+      // Restarting on resume (rather than continuing) avoids a half-elapsed
+      // interval popping out immediately after the user looks away.
+      if (on) stopTimer();
+      else startTimer();
+      syncPauseButton();
+    };
+
+    if (pauseOnHover) {
+      root.addEventListener('mouseenter', () => onEnter('hover', true));
+      root.addEventListener('mouseleave', () => onEnter('hover', false));
+    }
+
+    // Keyboard focus moving onto the text should hold it still. Scoped to the
+    // viewport rather than the root so that operating the controls — which also
+    // moves focus — doesn't suspend the carousel it is trying to drive.
+    viewport.addEventListener('focusin', () => onEnter('focus', true));
+    viewport.addEventListener('focusout', (event) => {
+      const next = event.relatedTarget;
+      if (!(next instanceof Node) || !viewport.contains(next)) onEnter('focus', false);
+    });
+
+    const onVisibility = () => onEnter('hidden', document.hidden);
+    document.addEventListener('visibilitychange', onVisibility);
+
+    viewport.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        api.prev();
+      } else if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        api.next();
+      } else if (event.key === 'Home') {
+        event.preventDefault();
+        api.goTo(0);
+      } else if (event.key === 'End') {
+        event.preventDefault();
+        api.goTo(count - 1);
+      }
+    });
+
+    prevBtn?.addEventListener('click', () => api.prev());
+    nextBtn?.addEventListener('click', () => api.next());
+    pauseBtn?.addEventListener('click', () => api.toggle());
+    dots.forEach((dot, i) => dot.addEventListener('click', () => api.goTo(i)));
+
+    // ===== Height tracking =====
+
+    const resizeHandler = () => {
+      cancelAnimationFrame(resizeHandler.raf);
+      resizeHandler.raf = requestAnimationFrame(measure);
+    };
+    resizeHandler.raf = 0;
+
+    let observer: IntersectionObserver | undefined;
+    if ('IntersectionObserver' in window) {
+      observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) onEnter('offscreen', !entry.isIntersecting);
+        },
+        { threshold: 0.15 }
+      );
+      observer.observe(root);
+    }
+
+    const onMotionChange = () => {
+      measure();
+      syncPauseButton();
+      startTimer();
+    };
+    motionQuery.addEventListener('change', onMotionChange);
+
+    // ===== Boot =====
+
+    // Measure before flipping to the overlay so the box never collapses to 0.
+    measure();
+    root.dataset.enhanced = 'true';
+    applyIndex();
+    syncPauseButton();
+    startTimer();
+
+    window.addEventListener('resize', resizeHandler);
+    if (document.fonts?.ready) document.fonts.ready.then(measure);
+
+    (root as HTMLElement & { __carrusel?: CarruselController }).__carrusel = api;
+    instances.push(api);
+  }
+
+  const initAll = () => {
+    document.querySelectorAll<HTMLElement>('[data-carrusel]').forEach(initCarrusel);
+    // Re-published on every pass: `astro:before-swap` drops the global, and the
+    // module itself is not re-executed on a ClientRouter navigation.
+    window.finmayorCarrusels = instances;
+  };
+
+  // Run immediately for the first paint, then on every ClientRouter navigation
+  // (which re-creates the DOM). `dataset.initialized` keeps the two from
+  // double-binding.
+  initAll();
+  document.addEventListener('astro:page-load', initAll);
+
+  // Tear timers down before the DOM is swapped, otherwise orphaned timeouts keep
+  // firing against detached nodes.
+  document.addEventListener('astro:before-swap', () => {
+    for (const instance of instances.splice(0)) instance.destroy();
+    delete window.finmayorCarrusels;
+  });
+</script>

@@ -1,33 +1,70 @@
 ---
-const products = [
-  {
-    title: 'Renta Heredable Garantizada',
-    description: 'Como una renta vitalicia, pero heredable.',
-    href: '/archivos/Renta Heredable Garantizada.pdf',
-    image: '/amarillo.svg',
-  },
-  {
-    title: 'Renta Heredable Estabilizada',
-    description: 'Como un arriendo, pero más rentable y fácil.',
-    href: '/archivos/Renta Heredable Estabilizada.pdf',
-    image: '/rojo.svg',
-    simulatorHref: '/archivos/Beneficio Tributario.xlsx',
-    simulatorLabel: 'Descargar simulador Beneficio Tribut.',
-  },
-  {
-    title: 'Renta Heredable de APV',
-    description: 'De becerro de oro a gallina de huevos de oro.',
-    href: '/archivos/Renta Heredable de APV.pdf',
-    image: '/verde.svg',
-  },
-  {
-    title: 'Capitalización de APV para Herencia',
-    description: 'Multiplica por veces tu APV a heredar.',
-    href: '/archivos/Capitalización de APV.pdf',
-    image: '/celeste.svg',
-  },
-];
+import { PRODUCTS, type Product } from '../data/products';
 
+/**
+ * Which field a card reveals on hover, keyed by its dotted path in the product.
+ *
+ * Written as getters rather than resolved by walking a string at runtime: a typo
+ * is then a type error here instead of an `undefined` silently reaching a page.
+ * Each returns a single string, so list-shaped fields are joined here — the
+ * reveal is one paragraph, not a second layout.
+ *
+ * Absent on purpose:
+ * - `slogan`, because the card already shows it above the reveal.
+ * - `summary.source`, a filename that means nothing to a reader.
+ * - `summary.comparison`, a table rather than prose; flattening it would drop
+ *   the row labels' relationship to their values. It needs its own markup.
+ */
+const REVEAL_FIELDS = {
+  aiSummary: (p) => p.aiSummary,
+  target: (p) => p.target,
+  'summary.purpose': (p) => p.summary.purpose,
+  'summary.highlight': (p) => p.summary.highlight,
+  'summary.flow': (p) => p.summary.flow,
+  'summary.management': (p) => p.summary.management,
+  'summary.composition': (p) => p.summary.composition.join(' '),
+  'summary.tax': (p) => p.summary.tax,
+  'summary.accounting': (p) => p.summary.accounting,
+  'summary.managerComment': (p) => p.summary.managerComment,
+  'summary.risk.payment': (p) => p.summary.risk.payment,
+  'summary.risk.upside': (p) => p.summary.risk.upside,
+  'summary.risk.variability': (p) => p.summary.risk.variability,
+  'summary.risk.note': (p) => p.summary.risk.note,
+  'summary.trackRecord': (p) => p.summary.trackRecord,
+  'summary.timeRise': (p) => p.summary.timeRise,
+  'summary.costs': (p) =>
+    p.summary.costs.map((c) => `${c.concept}: ${c.value}${c.detail ? ` — ${c.detail}` : ''}`).join(', '),
+  'summary.footnotes': (p) => p.summary.footnotes.join(' '),
+} satisfies Record<string, (p: Product) => string | null>;
+
+export type RevealKey = keyof typeof REVEAL_FIELDS;
+
+export interface Props {
+  /** Field revealed on hover. Defaults to `aiSummary`. */
+  reveal?: RevealKey;
+}
+
+const { reveal = 'target' } = Astro.props;
+
+// The build doesn't typecheck, so an unknown `reveal` has to be caught here to
+// fail the build rather than ship an empty reveal.
+const lookup = REVEAL_FIELDS as Partial<Record<string, (p: Product) => string | null>>;
+const read = lookup[reveal];
+if (typeof read !== 'function') {
+  throw new Error(
+    `<Products reveal="${reveal}"> is not a field of Product. Known fields: ${Object.keys(REVEAL_FIELDS).join(', ')}.`
+  );
+}
+
+// A field is `null` when the source document doesn't cover that section, so a
+// card would otherwise open to nothing. Fall back per product rather than
+// dropping the field, and say so at build time where it can still be fixed.
+const revealed = PRODUCTS.map((product) => {
+  const text = read(product);
+  if (text) return text;
+  console.warn(`[Products] reveal="${reveal}" is null for "${product.title}"; showing its aiSummary instead.`);
+  return product.aiSummary;
+});
 ---
 
 <section id="productos" class="flex-1 py-6 bg-white relative overflow-hidden scroll-mt-20">
@@ -36,24 +73,47 @@ const products = [
       <h2 class="animate-on-scroll delay-0 text-3xl md:text-4xl font-bold">Nuestros productos</h2>
     </div>
 
-    <div class="mt-8 grid w-fit mx-auto grid-cols-1 gap-6">
-      {products.map((product, index) => (
+    <!-- `justify-items-center` so each card keeps its own content-driven width
+         instead of stretching to the column, which is what lets the hovered one
+         grow without its siblings reflowing. -->
+    <div class="mt-8 grid w-fit mx-auto grid-cols-1 gap-6 justify-items-center">
+      {PRODUCTS.map((product, index) => (
         <div
           class={`feature-card animate-on-scroll delay-${(index % 2) + 2} group relative block cursor-pointer`}
+          data-product-card
           data-href={product.href}
+          data-expanded="false"
+          style={`--accent: ${product.accent}`}
+          role="button"
+          tabindex="0"
+          aria-expanded="false"
+          aria-label={product.title}
         >
-          <div class="flex items-center gap-4">
-            <img
-              src={product.image}
-              alt={product.title}
-              loading="lazy"
-              class="w-28 h-auto flex-shrink-0"
-            />
-            <div class="flex-1 min-w-0">
+          {/* Below 640px the card is full-bleed, so a 112px image beside the text
+              would leave the slogan and the reveal squeezed into ~165px. There the
+              image moves above the title and the copy gets the card's whole width.
+              The breakpoint matches the one in global.css that switches the card
+              from full-bleed to content-width, so row-vs-stacked and wide-vs-snug
+              change at the same width rather than fighting each other. */}
+          <div class="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-4">
+            <img src={product.image} alt={product.title} loading="lazy" class="w-28 h-auto flex-shrink-0" />
+            {/* `flex-1` only above the breakpoint: in a column it would set
+                height instead of width. */}
+            <div class="w-full min-w-0 sm:flex-1">
               <h3 class="text-base font-semibold transition-colors duration-300 group-hover:text-payflo-purple">
                 {product.title}
               </h3>
-              <p class="mt-2 text-sm text-gray-600">{product.description}</p>
+              <p class="mt-2 text-sm text-gray-600">{product.slogan}</p>
+
+              {/* The reveal, showing whichever field `reveal` selected. `0fr -> 1fr`
+                  grows to the text's real height, so no fixed height has to be
+                  re-tuned when the field or its copy changes. See global.css. */}
+              <div class="pp-card__ai">
+                <div>
+                  <p class="pp-card__ai-text">{revealed[index]}</p>
+                </div>
+              </div>
+
               <div class="mt-3 flex flex-col items-start gap-2">
                 <a
                   href={product.href}
@@ -91,18 +151,111 @@ const products = [
 </section>
 
 <script>
-  // ===== Whole-card click → "Leer documento" =====
-  // Document-level delegation survives Astro view-transition navigations.
-  // The real anchors ("Leer documento" / "Descargar simulador") handle their
-  // own navigation; any other click on the card opens the product document.
-  document.addEventListener('click', (event) => {
-    const target = event.target;
-    if (!(target instanceof Element)) return;
-    if (target.closest('a')) return;
-    const card = target.closest('[data-href]');
-    const href = card?.getAttribute('data-href');
-    if (href) {
-      window.open(href, '_blank', 'noopener');
+  // ===== Card reveal =====
+  // Hovering a card expands it to show its `aiSummary`. The card layout is
+  // untouched — only the reveal block opens — and `expanded` holds the single
+  // card allowed to be open. Every card's `data-expanded` is written from
+  // `setExpanded()` rather than toggled in place, which is what makes "never two
+  // at once" a property of the data flow instead of something each handler has
+  // to remember.
+  //
+  // Delegated on `document` so it survives Astro view-transition navigations —
+  // the same reason the card click handling is delegated below.
+  const CARD = '[data-product-card]';
+  const SECTION = '#productos';
+
+  let expanded: Element | null = null;
+
+  const setExpanded = (next: Element | null) => {
+    if (next === expanded) return;
+    expanded = next;
+    for (const card of document.querySelectorAll(CARD)) {
+      const isOpen = card === next;
+      card.dataset.expanded = String(isOpen);
+      card.setAttribute('aria-expanded', String(isOpen));
     }
+  };
+
+  /** True for mouse/trackpad; on touch a tap has to do the work a hover does. */
+  const canHover = () => window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  const cardInSection = (node: unknown) => {
+    if (!(node instanceof Element) || !node.closest(SECTION)) return null;
+    return node.closest(CARD);
+  };
+
+  // ===== Hover expands; leaving the section collapses =====
+  // `pointerover`/`pointerout` rather than `mouseenter`/`mouseleave` because those
+  // two don't bubble, and this needs one document-level listener each.
+  document.addEventListener('pointerover', (event) => {
+    if (!canHover() || !(event.target instanceof Element)) return;
+    const card = cardInSection(event.target);
+    // `card === expanded` is also what filters the flood of pointerovers from
+    // moving between children of the card already open. Do not add a
+    // `relatedTarget` test here: on a move *across* cards it is the element the
+    // pointer left, so it sits inside `expanded` and would suppress the handoff.
+    if (!card || card === expanded) return;
+    setExpanded(card);
+  });
+
+  document.addEventListener('pointerout', (event) => {
+    if (!canHover() || !(event.target instanceof Element)) return;
+    const card = cardInSection(event.target);
+    if (!card) return;
+    const to = event.relatedTarget;
+    if (to instanceof Node && card.contains(to)) return; // still inside this card
+    if (to instanceof Element && to.closest(CARD)) return; // crossing to a sibling
+    setExpanded(null);
+  });
+
+  // ===== Keyboard: focus reveals, the same as hover =====
+  // Hover-capable pointers only. A tap focuses the card it lands on, so letting
+  // focus expand it too would mean the `focusin` opens the card and the `click`
+  // that follows immediately toggles it back shut — two affordances fighting over
+  // one gesture, which left touch needing two taps to open anything. Touch
+  // reveals through the tap and through Enter/Space instead.
+  document.addEventListener('focusin', (event) => {
+    if (!canHover() || !(event.target instanceof Element) || !event.target.closest(SECTION)) return;
+    const card = event.target.closest(CARD);
+    if (card) setExpanded(card);
+  });
+
+  document.addEventListener('focusout', (event) => {
+    if (!(event.target instanceof Element)) return;
+    if (event.target.closest(CARD) !== expanded) return;
+    const to = event.relatedTarget;
+    if (to instanceof Element && to.closest(SECTION)) return; // still within the section
+    setExpanded(null);
+  });
+
+  // ===== Activating a card =====
+  // A hovering pointer spends the click on the document, keeping the long-standing
+  // "click anywhere on the card opens it" behaviour. Touch has no hover to reveal
+  // with, so there the tap opens the card and the links are left to navigate.
+  const activate = (card: Element) => {
+    if (canHover()) {
+      const href = card.getAttribute('data-href');
+      if (href) window.open(href, '_blank', 'noopener');
+      return;
+    }
+    setExpanded(expanded === card ? null : card);
+  };
+
+  document.addEventListener('click', (event) => {
+    if (!(event.target instanceof Element)) return;
+    const card = cardInSection(event.target);
+    if (!card) return;
+    if (event.target.closest('a')) return; // the links carry their own navigation
+    activate(card);
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    if (!(event.target instanceof Element)) return;
+    const card = cardInSection(event.target);
+    if (!card) return;
+    if (event.target.closest('a')) return;
+    event.preventDefault();
+    activate(card);
   });
 </script>
