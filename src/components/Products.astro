@@ -44,7 +44,7 @@ export interface Props {
   reveal?: RevealKey;
 }
 
-const { reveal = 'target' } = Astro.props;
+const { reveal = 'summary.highlight' } = Astro.props;
 
 // The build doesn't typecheck, so an unknown `reveal` has to be caught here to
 // fail the build rather than ship an empty reveal.

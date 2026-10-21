@@ -8,6 +8,7 @@
  * ready, and every visual upgrade hangs off that attribute.
  */
 import { PALETTES, colorFor, SWATCH_ALPHA, type PaletteName } from '../data/palettes';
+import { TICKER_ITEMS } from '../data/ticker';
 
 type Phrase = string | { list: string[] };
 
@@ -17,15 +18,7 @@ const texts: Phrase[] = [
   '¿Sabías que, salvo excepciones, tus inversiones en EEUU están afectas a doble impuesto a la herencia?',
   '¿Tiene sentido seguir siendo arrendador sabiendo que existe un canon harto mayor que el estándar, que desde el 2006 a la fecha tuvo cero vacancias, y además sin filtraciones, calefones o atrasos de pago?',
   {
-    list: [
-      'Convierte tu patrimonio en renta mensual',
-      'Sin nunca comerte el capital',
-      'Perpetuándolo hasta heredarlo',
-      'Sin delegarnos la custodia del dinero',
-      'Sin plazos ni costos de salida',
-      'Beneficio tributario (diferente Art.107)',
-      'Sin vencimientos, arrendatarios, etc',
-    ],
+    list: TICKER_ITEMS,
   },
   '¿Te gustaría saber que podrías multiplicar por veces el APV a heredar, al descubrir que, contrariamente a la creencia, la mayor volatilidad genera mayor rentabilidad en el largo plazo?',
   '¿Por qué no cambiar los paupérrimos depósitos de corto plazo por reales instrumentos de renta, de excelentes tasas fijas congelables hasta por 30 años, que no se daban desde el 2006?',
