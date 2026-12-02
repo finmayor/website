@@ -17,7 +17,7 @@ const { sections = faqSections } = Astro.props;
     <div class="max-w-3xl mx-auto text-center">
       <h1 class="animate-on-scroll delay-0 text-3xl md:text-4xl font-bold">Preguntas frecuentes</h1>
       <p class="animate-on-scroll delay-1 mt-4 text-lg text-gray-600">
-        Por qué sí, y por qué (crees) no, debieses invertir en FINMAYOR.
+        Por qué (crees) no, y por qué sí, debieses invertir en FINMAYOR.
       </p>
 
       <!-- ON/OFF toggle: only the active section's accordion is shown -->
@@ -129,6 +129,13 @@ const { sections = faqSections } = Astro.props;
 <style>
   .faq-panel:not([hidden]) {
     animation: fadeIn 300ms ease;
+  }
+
+  /* The global `*:focus` outline draws a box around the question when it is
+     clicked. Drop it for mouse/touch; keyboard users still get it through
+     :focus-visible, and it goes away as soon as focus leaves the question. */
+  .faq-item summary:focus:not(:focus-visible) {
+    outline: none;
   }
 
   /* Hide the default disclosure marker in Safari */

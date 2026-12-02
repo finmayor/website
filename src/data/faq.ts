@@ -194,4 +194,5 @@ export const porQueNo: FaqSection = {
   ],
 };
 
-export const faqSections: FaqSection[] = [porQueSi, porQueNo];
+// Order = button order (left to right); the first one is open by default.
+export const faqSections: FaqSection[] = [porQueNo, porQueSi];
