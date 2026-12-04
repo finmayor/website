@@ -1,0 +1,172 @@
+---
+import { faqSections, type FaqSection } from '../data/faq';
+
+interface Props {
+  sections?: FaqSection[];
+}
+
+const { sections = faqSections } = Astro.props;
+---
+
+<section id="faq" class="flex-1 pt-16 pb-20 bg-payflo-gray relative overflow-hidden scroll-mt-20">
+  <div class="absolute inset-0 opacity-5" aria-hidden="true">
+    <div class="absolute inset-0 bg-grid-pattern"></div>
+  </div>
+
+  <div class="container-custom relative">
+    <div class="max-w-3xl mx-auto text-center">
+      <h1 class="animate-on-scroll delay-0 text-3xl md:text-4xl font-bold">Preguntas frecuentes</h1>
+      <p class="animate-on-scroll delay-1 mt-4 text-lg text-gray-600">
+        Por qué (crees) no, y por qué sí, debieses invertir en FINMAYOR.
+      </p>
+
+      <!-- ON/OFF toggle: only the active section's accordion is shown -->
+      <div
+        class="animate-on-scroll delay-2 mt-8 inline-flex p-1 gap-1 rounded-full bg-white border border-gray-200 shadow-sm"
+        role="tablist"
+        aria-label="Secciones del FAQ"
+        data-faq-tabs
+      >
+        {sections.map((section, index) => (
+          <button
+            type="button"
+            role="tab"
+            id={`tab-${section.id}`}
+            aria-controls={section.id}
+            aria-selected={index === 0 ? 'true' : 'false'}
+            tabindex={index === 0 ? 0 : -1}
+            data-faq-tab={section.id}
+            class="px-5 py-2 rounded-full text-sm font-medium cursor-pointer transition-all duration-300 text-payflo-dark hover:text-payflo-purple hover:bg-payflo-purple/10 aria-selected:bg-payflo-purple aria-selected:text-white aria-selected:shadow-md aria-selected:hover:bg-payflo-purple aria-selected:hover:text-white"
+          >
+            {section.id === 'por-que-si' ? 'Por qué sí' : 'Por qué no'}
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <div class="mt-14 max-w-3xl mx-auto">
+      {sections.map((section, index) => (
+        <div
+          id={section.id}
+          role="tabpanel"
+          aria-labelledby={`tab-${section.id}`}
+          data-faq-panel={section.id}
+          hidden={index !== 0}
+          class="faq-panel"
+        >
+          <h2 class="text-2xl md:text-3xl font-bold text-payflo-purple">{section.title}</h2>
+
+          <div class="mt-6 space-y-3">
+            {section.items.map((item) => (
+              <details name={section.id} class="faq-item group bg-white rounded-xl border border-gray-200 shadow-sm transition-shadow duration-300 hover:shadow-md open:shadow-md open:border-payflo-purple/30">
+                <summary class="flex items-center justify-between gap-4 cursor-pointer list-none px-5 py-4 md:px-6 md:py-5 font-semibold text-payflo-dark rounded-xl transition-colors duration-200 hover:text-payflo-purple group-open:text-payflo-purple">
+                  <span>{item.question}</span>
+                  <span
+                    class="faq-icon flex-shrink-0 flex items-center justify-center w-8 h-8 rounded-full bg-payflo-purple/10 text-payflo-purple transition-all duration-300 group-open:bg-payflo-purple group-open:text-white group-open:rotate-180 text-xs leading-none"
+                    aria-hidden="true"
+                  >▼</span>
+                </summary>
+                <div class="px-5 pb-5 md:px-6 md:pb-6 space-y-3 text-gray-700 leading-relaxed">
+                  {item.answer.map((paragraph) => <p>{paragraph}</p>)}
+                </div>
+              </details>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+
+    <div class="mt-16 text-center">
+      <p class="text-gray-600">¿Te quedó alguna duda?</p>
+      <a href="/contacto" class="btn btn-primary mt-4">Conversemos</a>
+    </div>
+  </div>
+</section>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const tablist = document.querySelector<HTMLElement>('[data-faq-tabs]');
+    if (!tablist) return;
+    const tabs = [...tablist.querySelectorAll<HTMLButtonElement>('[data-faq-tab]')];
+    const panels = [...document.querySelectorAll<HTMLElement>('[data-faq-panel]')];
+
+    const activate = (id: string, focus = false) => {
+      tabs.forEach((tab) => {
+        const on = tab.dataset.faqTab === id;
+        tab.setAttribute('aria-selected', String(on));
+        tab.tabIndex = on ? 0 : -1;
+        if (on && focus) tab.focus();
+      });
+      panels.forEach((panel) => {
+        const on = panel.dataset.faqPanel === id;
+        panel.hidden = !on;
+        // Leaving a section closes its open answers, so it starts fresh next time
+        if (!on) panel.querySelectorAll('details[open]').forEach((d) => d.removeAttribute('open'));
+      });
+    };
+
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => activate(tab.dataset.faqTab!));
+      tab.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        e.preventDefault();
+        const next = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+        activate(next.dataset.faqTab!, true);
+      });
+    });
+
+    // Support deep links like /preguntas#por-que-no
+    const fromHash = () => {
+      const hash = location.hash.slice(1);
+      if (tabs.some((t) => t.dataset.faqTab === hash)) activate(hash);
+    };
+    fromHash();
+    window.addEventListener('hashchange', fromHash);
+    document.addEventListener('astro:before-swap', () => window.removeEventListener('hashchange', fromHash), { once: true });
+  });
+</script>
+
+<style>
+  .faq-panel:not([hidden]) {
+    animation: fadeIn 300ms ease;
+  }
+
+  /* The global `*:focus` outline draws a box around the question when it is
+     clicked. Drop it for mouse/touch; keyboard users still get it through
+     :focus-visible, and it goes away as soon as focus leaves the question. */
+  .faq-item summary:focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  /* Hide the default disclosure marker in Safari */
+  .faq-item summary::-webkit-details-marker {
+    display: none;
+  }
+
+  /* Smooth open/close where the browser supports animating details content;
+     elsewhere it simply snaps open, which is fine. */
+  @supports selector(::details-content) {
+    .faq-item {
+      interpolate-size: allow-keywords;
+    }
+
+    .faq-item::details-content {
+      block-size: 0;
+      overflow: hidden;
+      transition:
+        block-size 350ms cubic-bezier(0.22, 1, 0.36, 1),
+        content-visibility 350ms allow-discrete;
+    }
+
+    .faq-item[open]::details-content {
+      block-size: auto;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .faq-item::details-content,
+    .faq-icon {
+      transition: none;
+    }
+  }
+</style>
